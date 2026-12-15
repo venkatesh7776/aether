@@ -1,0 +1,18 @@
+# AETHER — decision log
+
+| # | Decision | Why | Who |
+|---|----------|-----|-----|
+| 1 | Reuse SKYLINE SHIFT (Three.js 0.187 + Vite) code and aircraft **unmodified**, as a verbatim copy in `src/vendor/skyline/` guarded by SHA-256 tests. Every AETHER change (livery, door, interior, materials) is layered on at runtime. | The brief forbids modifying the source model; a copy keeps the original project untouched and makes any drift detectable. | Brief |
+| 2 | City: **hybrid**. The code-built Dubai is used everywhere; Google Photorealistic 3D Tiles are used for the aerial reveal (scenes 01–02) when a key is configured. | User choice. Tiles can't carry the close-up rooftop, cabin and seat views (resolution, licensing, offline), and the code city works without a key. | User |
+| 3 | Tiles are kept only if the first view streams within 10 s; otherwise the code city is used for the whole session. Tiles hand over to the code city at p 0.31 near the Burj, where both maps share the anchor. | Avoids a swap mid-scroll and fails safe without a key, or with a bad one. The code map is compressed (~9.5 km vs ~30 km), so real-geography camera keys are used while the tiles are shown. | Claude |
+| 4 | Interior built in code (1 pilot + 4 passengers), with a fit test against the vendor hull. | User choice; no licensed interior model available. | User |
+| 5 | AETHER livery: no Joby wordmark and no real registration. The aircraft is credited as "Joby S4 configuration, shown in a fictional AETHER livery". | User choice; avoids implying a real operator. | User |
+| 6 | Downloads limited to GSAP (npm), `3d-tiles-renderer` (npm) and a CC0 Poly Haven HDRI. Draco decoders are copied from the installed `three` package (no CDN). | User approval was for these only. | User |
+| 7 | Sun azimuth −70° (setting over the Gulf). | The original azimuth put the sun over the desert and the hero shot looked into it. | Claude |
+| 8 | Parked heading: left windows toward the Burj, door side toward the coast. Seat copy describes only what the POV renders show; **the Burj is not claimed from any seat** (it is ~53° above eye level and hidden by the wing and roof). | "Don't claim untested features": verified with look-around screenshots from 1A and 2A. | Claude |
+| 9 | Door: gull-wing panel cut from the hull with a UV mask shader (vendor hull untouched), hinged at the fairing junction, 85° open, flaperons neutral while parked. | The only angle and hinge with no collision against the wing and nacelle in the swept-volume test. | Claude |
+| 10 | The scroll story is one ScrollTrigger track (1150vh) with a GSAP smoothing proxy; the cabin is a separate interactive mode entered at the end of the track. | Scroll scrubs the film; once in the cabin, pointer input belongs to the 3D scene. | Claude |
+| 11 | Booking is client-only, deterministic (seeded schedules) and persisted to `sessionStorage`. There are no payment fields; a disclaimer is always visible. | The brief says demo only, no payments, no claims of real flights. | Brief |
+| 12 | Panel-aware framing: the projection centre shifts away from the booking panel (`camera.setViewOffset`); portrait screens widen the FOV (`camera/lens.js`). | Kept the subject visible beside or above the panel; picking and labels share the same projection. | Claude |
+| 13 | Without WebGL 2: a poster (`public/fallback.jpg`, rendered from the real hero frame) plus the full 2D booking flow. | Booking still works without 3D. | Claude |
+| 14 | Context loss leads to a page reload at the same scroll position. | Rebuilding every GPU resource by hand is fragile; a reload is reliable and fast (~2 s). | Claude |

@@ -1,0 +1,339 @@
+/* Joby S4 explainer. Light, editorial: warm paper, deep ink, Joby blue. One grotesk
+   (Inter Tight) at medium weights with tight tracking; a system mono for labels and data. */
+:root {
+  --blue: #006dde;            /* Joby brand blue */
+  --blue-2: #0a5fc0;
+  --blue-ink: #003a7a;
+  --ink: #0d131e;
+  --ink-2: #3b4250;
+  --ink-3: #79808c;
+  --paper: #f3f1e8;           /* warm paper */
+  --paper-2: #e9e6da;
+  --ivory: #fbfaf5;
+  --line: rgba(13, 19, 30, 0.14);
+  --line-light: rgba(255, 255, 255, 0.22);
+  --font: "Inter Tight Variable", "Inter Tight", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-io: cubic-bezier(0.76, 0, 0.24, 1);
+  --pad: clamp(20px, 4.4vw, 64px);
+  --radius: clamp(18px, 2vw, 28px);
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+body { margin: 0; font-family: var(--font); color: var(--ink); background: var(--paper); font-weight: 400; font-size: 17px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: hidden; text-rendering: optimizeLegibility; }
+a { color: inherit; }
+img { max-width: 100%; display: block; }
+em { font-style: italic; font-weight: inherit; color: var(--blue); }
+h1, h2, h3 { font-weight: 420; letter-spacing: -0.035em; text-wrap: balance; margin: 0; }
+p { text-wrap: pretty; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; border-radius: 6px; }
+::selection { background: var(--blue); color: #fff; }
+
+#stage { position: fixed; inset: 0; z-index: 0; background: #cfdcec; }
+#stage canvas { display: block; width: 100%; height: 100%; }
+main { position: relative; z-index: 1; }
+
+/* Mono label: "01  SPEED" */
+.label { margin: 0 0 18px; font-family: var(--mono); font-size: 12px; line-height: 1; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); display: flex; align-items: center; gap: 10px; }
+.label b { font-weight: 500; color: var(--blue); }
+.label::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue); flex: none; }
+
+/* Buttons: pills. */
+.btn { display: inline-flex; align-items: center; gap: 10px; height: 50px; padding: 0 24px; border-radius: 999px; font: 500 15px/1 var(--font); letter-spacing: -0.01em; text-decoration: none; white-space: nowrap;
+  transition: background 0.35s var(--ease), color 0.35s var(--ease), transform 0.35s var(--ease), box-shadow 0.35s var(--ease); }
+.btn .arrow { display: inline-block; transition: transform 0.35s var(--ease); }
+.btn:hover .arrow { transform: translateY(2px); }
+.btn[href^="#"]:not([data-chapter]):hover .arrow { transform: translateX(3px); }
+.btn:active { transform: scale(0.97); }
+.btn-ink { background: var(--ink); color: var(--ivory); }
+.btn-ink:hover { background: var(--blue); }
+.btn-ghost { background: rgba(255, 255, 255, 0.5); color: var(--ink); box-shadow: inset 0 0 0 1px rgba(13, 19, 30, 0.16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.btn-ghost:hover { background: #fff; }
+.btn-light { background: var(--ivory); color: var(--ink); }
+.btn-light:hover { background: #fff; }
+
+/* ---------- loader: on Joby blue a bold line draws the Joby mark in one stroke (Story.js),
+   then the curtain lifts onto the hero. ---------- */
+.loader { position: fixed; inset: 0; z-index: 60; background: var(--blue); display: grid; place-items: center; overflow: hidden; transition: clip-path 0.9s var(--ease-io), visibility 0s 0.9s; clip-path: inset(0 0 0 0 round 0); }
+.loader-mark { width: clamp(130px, 15vw, 190px); height: auto; overflow: visible; }
+.mk-fill { fill: #fff; }
+.mk-seg { stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; }
+.loader.done { clip-path: inset(0 0 100% 0 round 0 0 40px 40px); visibility: hidden; }
+.loader.done .loader-mark { transform: translateY(-30px) scale(0.94); opacity: 0; transition: transform 0.7s var(--ease-io), opacity 0.4s; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- floating pill header ---------- */
+.site-header { position: fixed; top: 16px; left: 0; right: 0; z-index: 30; display: flex; justify-content: center; pointer-events: none;
+  opacity: 0; transform: translateY(-24px); transition: opacity 0.6s var(--ease), transform 0.6s var(--ease); }
+.site-header.show { opacity: 1; transform: none; }
+.site-header.show .pill { pointer-events: auto; }
+.pill { display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 999px; background: rgba(251, 250, 245, 0.72); backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 10px 30px -12px rgba(13, 19, 30, 0.25); }
+.pill a { text-decoration: none; }
+.pill-brand { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 14px 0 12px; border-radius: 999px; font-weight: 600; font-size: 15px; letter-spacing: -0.02em; }
+.pill-brand img { width: 30px; height: auto; }
+.pill-links { display: flex; }
+.pill-links a { height: 40px; display: flex; align-items: center; padding: 0 14px; border-radius: 999px; font-size: 14px; color: var(--ink-2); transition: background 0.3s, color 0.3s; }
+.pill-links a:hover, .pill-links a.on { background: rgba(13, 19, 30, 0.07); color: var(--ink); }
+.pill-cta { height: 40px; display: flex; align-items: center; padding: 0 18px; border-radius: 999px; background: var(--ink); color: var(--ivory); font-size: 14px; font-weight: 500; transition: background 0.3s; }
+.pill-cta:hover { background: var(--blue); }
+
+/* ---------- journey + story overlays ---------- */
+.journey { position: relative; height: 1100vh; }
+.story { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+.beat { position: absolute; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+.beat a, .beat button { pointer-events: auto; }
+
+/* Hero: title, subtitle, CTA in ink on the sky; the aircraft sits on the right. */
+.beat.hero { inset: 0; }
+.hero-title { position: absolute; left: 50%; top: clamp(22px, 4.5vh, 44px); translate: -50% 0; margin: 0; font-size: clamp(34px, 3.6vw, 56px); line-height: 1; font-weight: 500; letter-spacing: -0.045em; color: var(--blue); white-space: nowrap; opacity: 0; transition: opacity 0.9s 0.2s var(--ease); }
+#top p.hero-tag { position: absolute; left: 50%; bottom: clamp(26px, 5vh, 48px); translate: -50% 0; margin: 0; font-size: clamp(18px, 1.6vw, 24px); font-weight: 450; letter-spacing: -0.015em; color: var(--ink); white-space: nowrap;
+  opacity: 0; transform: translateY(12px); transition: opacity 0.9s 0.35s var(--ease), transform 0.9s 0.35s var(--ease); }
+.scroll-hint { position: absolute; right: clamp(14px, 2.2vw, 32px); top: 50%; translate: 0 -50%; writing-mode: vertical-rl; display: flex; align-items: center; gap: 14px;
+  font: 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); text-decoration: none; opacity: 0; transition: opacity 0.9s 0.5s var(--ease); }
+.scroll-hint i { position: relative; width: 1px; height: 46px; background: rgba(13, 19, 30, 0.18); overflow: hidden; }
+.scroll-hint i::after { content: ""; position: absolute; inset: 0; background: var(--ink); transform: translateY(-100%); animation: hint 2s var(--ease-io) infinite; }
+.is-ready .hero-title { opacity: 1; }
+.is-ready #top p.hero-tag { opacity: 1; transform: none; }
+.is-ready .scroll-hint { opacity: 1; }
+@keyframes hint { 60%, 100% { transform: translateY(100%); } }
+
+/* Feature captions: frosted white glass with a faint brand-blue glow in one corner. A header row
+   (feature number, label, hairline), the headline, the text, and a thin blue line along the bottom
+   that fills as the visitor scrolls through that feature (--bp, set by Story.js). */
+.beat.left, .beat.right { top: 50%; width: min(392px, 32vw); translate: 0 -50%; padding: clamp(26px, 2.3vw, 34px) clamp(26px, 2.3vw, 34px) clamp(30px, 2.6vw, 38px); border-radius: 24px; overflow: hidden;
+  background:
+    radial-gradient(120% 70% at 0% 0%, rgba(0, 109, 222, 0.09), rgba(0, 109, 222, 0) 60%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.76));
+  backdrop-filter: blur(26px) saturate(1.5); -webkit-backdrop-filter: blur(26px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(255, 255, 255, 0.4), 0 30px 70px -36px rgba(13, 19, 30, 0.42); }
+.beat.left::before, .beat.right::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(0, 109, 222, 0.12); }
+.beat.left::after, .beat.right::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--blue);
+  transform: scaleX(var(--bp, 0)); transform-origin: 0 50%; }
+.beat.panel::before, .beat.panel::after, .fallback .beat::before, .fallback .beat::after { display: none; }
+.chip { display: flex; align-items: center; gap: 8px; margin: 0 0 22px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.chip b { font-weight: 600; letter-spacing: 0.02em; color: var(--blue); font-variant-numeric: tabular-nums; }
+.chip span { margin: 0 4px 0 -6px; font-weight: 500; letter-spacing: 0.02em; color: rgba(13, 19, 30, 0.32); }
+.chip::after { content: ""; flex: 1; height: 1px; margin-left: 6px; background: rgba(13, 19, 30, 0.12); }
+.beat.left { left: var(--pad); }
+.beat.right { right: calc(var(--pad) + 34px); }
+.beat h2 { margin: 0 0 16px; font-size: clamp(28px, 2.5vw, 40px); line-height: 1.02; letter-spacing: -0.04em; }
+.beat p:not(.label):not(.chip) { margin: 0; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+.beat.left.panel { left: clamp(48px, 8vw, 150px); width: min(440px, 36vw); }
+.beat.panel h2 { font-size: clamp(30px, 2.9vw, 46px); }
+.beat.panel .btn { margin-top: 26px; }
+
+/* Flight progress: features 01–05 in a slim frosted bar, bottom centre. */
+.hud { position: fixed; left: 50%; translate: -50% 0; bottom: clamp(16px, 3vh, 28px); z-index: 3; pointer-events: none; opacity: 0; transition: opacity 0.6s var(--ease); }
+.hud.show { opacity: 1; }
+.hud-steps { margin: 0; padding: 4px; list-style: none; display: flex; gap: 2px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(14px) saturate(1.6); -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.75), 0 14px 34px -18px rgba(13, 19, 30, 0.4); }
+.hud-steps li { position: relative; width: 36px; height: 24px; display: grid; place-items: center; border-radius: 999px; font: 500 11px/1 var(--font); color: rgba(13, 19, 30, 0.5); transition: color 0.35s, background 0.35s; }
+.hud-steps li.done { color: var(--ink); }
+.hud-steps li.on { color: #fff; background: var(--blue); }
+
+/* Handover haze (Google tiles → code city) and data attribution. */
+.haze { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0; background: radial-gradient(120% 100% at 50% 50%, rgba(246, 244, 236, 0.96), rgba(233, 230, 218, 0.92)); }
+.map-credit { position: fixed; right: var(--pad); bottom: 74px; z-index: 3; margin: 0; font-size: 11px; color: rgba(255, 255, 255, 0.9); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.map-credit .map-logo { font-weight: 700; }
+.notice { position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 40; padding: 22px 28px; border-radius: 18px; background: rgba(13, 19, 30, 0.88); color: #fff; text-align: center; font-size: 16px; }
+.notice p { margin: 0; }
+
+/* ---------- content sections ---------- */
+.content { position: relative; z-index: 4; background: var(--paper); }
+.wrap { max-width: 1320px; margin: 0 auto; padding: 0 var(--pad); }
+.sx { position: relative; padding: clamp(90px, 14vh, 160px) 0; }
+.sx-head { max-width: 760px; }
+.sx-title { font-size: clamp(36px, 4.4vw, 72px); line-height: 1; letter-spacing: -0.04em; }
+.sx-lead { margin: 22px 0 0; font-size: clamp(16px, 1.15vw, 18px); line-height: 1.5; color: var(--ink-2); max-width: 36em; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 110px); align-items: start; }
+.note { font-size: 14px; color: var(--ink-3); margin: 24px 0 0; }
+
+/* Split-line reveal for titles (lines wrapped by Sections.js). */
+.sl { display: block; overflow: hidden; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+.sl > span { display: inline-block; }
+
+/* Overview: words scrub from grey to ink. */
+.intro { padding: 0; height: 260vh; }
+.intro .wrap { padding-left: calc(var(--pad) + clamp(16px, 5vw, 100px)); padding-right: calc(var(--pad) + clamp(0px, 2vw, 40px)); position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; justify-content: center; max-width: 1480px; }
+.scrub { margin: 0; font-size: clamp(34px, 5.3vw, 92px); line-height: 1.05; letter-spacing: -0.04em; font-weight: 450; }
+.scrub .w { opacity: calc(0.13 + 0.87 * var(--k, 0)); filter: blur(calc((1 - var(--k, 0)) * 3px)); }
+
+/* Zoom: starts full screen on the clouds and zooms out into a rounded card on Joby blue; the
+   aircraft (a transparent cut-out) flies out of the card and the title rises in its place. */
+.zoom { padding: 0; height: 340vh; background: var(--blue); }
+.zoom-pin { position: sticky; top: 0; height: 100vh; overflow: hidden; background: var(--blue); }
+.zoom-frame { position: absolute; inset: 0; overflow: hidden; background: #dfe8f3; clip-path: inset(var(--iy, 0px) var(--ix, 0px) round var(--r, 0px)); will-change: clip-path; }
+.zoom-bg { position: absolute; left: 0; top: -8%; width: 100%; height: 116%; object-fit: cover; object-position: 50% 62%; will-change: transform; }
+.zoom-ac { position: absolute; left: 50%; top: 46%; width: min(74vw, 1180px); translate: -50% -50%; }
+.zoom-fly { will-change: transform; }
+.zoom-fly img, .zoom-fly canvas { display: block; width: 100%; height: auto; filter: drop-shadow(0 40px 50px rgba(13, 19, 30, 0.18)); }
+/* Fades in behind the title as the aircraft leaves: a soft white veil over the clouds, so the ink
+   title and the brand-blue line read cleanly on any part of the cloud image. */
+.zoom-shade { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: var(--o, 0);
+  background: radial-gradient(70% 60% at 50% 50%, rgba(246, 249, 253, 0.86), rgba(246, 249, 253, 0.62) 70%, rgba(246, 249, 253, 0.5)); }
+.zoom-title { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; z-index: 2; margin: 0; text-align: center; color: var(--ink); font-size: clamp(38px, 5.2vw, 88px); line-height: 0.98; letter-spacing: -0.045em; pointer-events: none; }
+.zoom-title em { color: var(--blue); }
+.zoom-title span { display: block; opacity: var(--o, 0); transform: translateY(calc((1 - var(--o, 0)) * 50px)); }
+
+/* Technology: a pinned stage. The heading gives way to the first image, which grows into the
+   centre; each step sends the current image to a thumbnail at the top left and pulls the next
+   one in from the thumbnail at the bottom right (Sections.js drives the slots). Without the
+   animation (small screens, reduced motion, no JS) the items are a simple list. */
+.tech { padding: clamp(80px, 12vh, 140px) var(--pad); background: #fff; }
+.tx-head { max-width: 1320px; margin: 0 auto clamp(40px, 7vh, 80px); }
+.tx-title { font-size: clamp(44px, 6.4vw, 108px); line-height: 0.98; letter-spacing: -0.05em; }
+.tx-items { max-width: 1320px; margin: 0 auto; display: grid; gap: clamp(50px, 8vh, 90px); }
+.tx-item { display: grid; grid-template-columns: 1.4fr 1fr; gap: clamp(24px, 4vw, 70px); align-items: center; }
+.tx-img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; background: var(--paper-2); }
+.tx-text h3 { font-size: clamp(26px, 2.4vw, 38px); line-height: 1; letter-spacing: -0.04em; }
+.tx-text p { margin: 16px 0 0; max-width: 26em; font-size: 16px; line-height: 1.55; color: var(--ink-2); }
+.tx-foot { display: none; }
+
+.tech.tx-live { height: 560vh; padding: 0; }
+.tx-live .tx-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.tx-live .tx-head { position: absolute; left: var(--pad); right: var(--pad); top: clamp(86px, 12vh, 120px); margin: 0; max-width: none; }
+.tx-live .tx-head .sx-lead { max-width: 30em; }
+.tx-live .tx-items, .tx-live .tx-item { display: contents; }
+.tx-live .tx-img { position: absolute; left: 0; top: 0; width: 10vw; height: 15vh; aspect-ratio: auto; border-radius: 14px; opacity: 0; will-change: transform; box-shadow: 0 30px 60px -40px rgba(13, 19, 30, 0.5); }
+.tx-live .tx-text { position: absolute; left: 74vw; top: 50%; width: min(21vw, 340px); translate: 0 -50%; opacity: 0; visibility: hidden; }
+.tx-live .tx-text h3 { font-size: clamp(24px, 2vw, 32px); }
+.tx-live .tx-text p { font-size: 15px; }
+.tx-live .tx-foot { display: block; position: absolute; bottom: clamp(18px, 3.4vh, 32px); margin: 0; font-size: 13px; color: var(--ink-2); }
+.tx-foot-l { left: var(--pad); }
+.tx-foot-r { right: var(--pad); text-decoration: none; }
+.tx-foot-r:hover { color: var(--blue); }
+
+/* Word ticker between the flight and the overview: Joby blue band, white words. */
+.ticker { position: relative; z-index: 1; padding: clamp(20px, 3vh, 30px) 0; background: var(--blue); color: #fff; overflow: hidden; white-space: nowrap; }
+.marquee-track { display: inline-flex; will-change: transform; }
+.marquee span { display: inline-flex; align-items: center; gap: clamp(26px, 3vw, 48px); padding-right: clamp(26px, 3vw, 48px); font-size: clamp(28px, 3.4vw, 56px); letter-spacing: -0.035em; font-weight: 400; }
+.marquee span::after { content: ""; width: 0.32em; height: 0.32em; border-radius: 50%; background: #fff; opacity: 0.9; }
+
+/* Noise: dark media band with a sound wave that settles as you scroll. */
+.quiet { color: #fff; background: #0b1a2c; overflow: hidden; }
+.quiet-bg { position: absolute; inset: -10% 0; width: 100%; height: 120%; object-fit: cover; opacity: 0.55; will-change: transform; }
+.quiet::before { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, rgba(8, 18, 32, 0.92) 0%, rgba(8, 18, 32, 0.55) 60%, rgba(8, 18, 32, 0.2)), linear-gradient(0deg, rgba(8, 18, 32, 0.85), rgba(8, 18, 32, 0) 50%); }
+.quiet .wrap { position: relative; z-index: 2; }
+.quiet .label, .quiet .sx-lead { color: rgba(255, 255, 255, 0.78); }
+.quiet em { color: #7fb8ff; }
+.wave { margin: clamp(50px, 8vh, 90px) 0 0; height: 120px; display: flex; align-items: center; gap: 3px; }
+.wave i { flex: 1; height: 100%; border-radius: 3px; background: rgba(255, 255, 255, 0.85); transform: scaleY(var(--h, 0.1)); transition: transform 0.25s linear; }
+.db { list-style: none; margin: 30px 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 4vw, 60px); }
+.db li { border-left: 1px solid var(--line-light); padding-left: 22px; }
+.db b { display: flex; align-items: baseline; gap: 10px; font-size: clamp(54px, 6.4vw, 112px); line-height: 1; letter-spacing: -0.045em; font-weight: 400; font-variant-numeric: tabular-nums; }
+.db small { font-size: 0.2em; letter-spacing: 0; color: rgba(255, 255, 255, 0.7); }
+.db li > span { display: block; margin-top: 12px; color: rgba(255, 255, 255, 0.78); font-size: 16px; }
+
+/* Dubai: Joby blue sky that sinks into a full bank of clouds; the clouds run straight into the
+   footer, which starts in the same cloud white. */
+.dubai { background: linear-gradient(180deg, var(--blue) 0%, #1f88ee 48%, #79b5f2 74%, #eaf1f8 100%); color: #fff; overflow: hidden; padding-bottom: clamp(320px, 62vh, 680px); }
+.dubai .wrap { position: relative; z-index: 1; }
+.dubai .label { color: rgba(255, 255, 255, 0.82); }
+.dubai .label::before { background: #fff; }
+.giant { font-size: clamp(80px, 16vw, 280px); line-height: 0.86; letter-spacing: -0.06em; margin: 10px 0 clamp(40px, 7vh, 80px) -0.04em; white-space: nowrap; }
+.giant span { display: inline-block; }
+.dubai .sx-lead { color: rgba(255, 255, 255, 0.9); margin: 0; }
+.vertiports { list-style: none; margin: 0; padding: 0; }
+.vertiports li { display: flex; justify-content: space-between; gap: 20px; padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, 0.3); font-size: 18px; }
+.vertiports li:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.3); }
+.vertiports b { font-weight: 500; }
+.vertiports span { font: 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgba(255, 255, 255, 0.78); text-align: right; padding-top: 4px; }
+.dubai .note { color: rgba(255, 255, 255, 0.92); text-shadow: 0 1px 14px rgba(8, 60, 140, 0.35); }
+.dubai-sky { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 22%, #000 46%); mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 22%, #000 46%); }
+.dubai-sky::after { content: ""; position: absolute; inset: auto 0 0 0; height: 30%; background: linear-gradient(180deg, rgba(234, 241, 248, 0), #eaf1f8); }
+.dubai-clouds { position: absolute; left: -5%; bottom: 0; width: 110%; max-width: none; height: 100%; object-fit: cover; object-position: 50% 78%; will-change: transform; }
+
+/* Footer: picks up the cloud white and settles into paper; blue wordmark at the bottom. */
+.foot { position: relative; background: linear-gradient(180deg, #eaf1f8 0%, var(--paper) 40%); color: var(--ink); padding: clamp(40px, 8vh, 90px) 0 0; overflow: hidden; font-size: 15px; }
+.foot-cta { display: flex; justify-content: space-between; align-items: flex-end; gap: 30px; flex-wrap: wrap; padding-bottom: clamp(40px, 7vh, 70px); border-bottom: 1px solid var(--line); }
+.foot-title { margin: 0; font-size: clamp(44px, 6vw, 100px); line-height: 0.95; letter-spacing: -0.05em; }
+.foot-title em { color: var(--blue); }
+.btn-blue { background: var(--blue); color: #fff; }
+.btn-blue:hover { background: var(--ink); }
+.foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: clamp(30px, 5vw, 80px); padding: clamp(40px, 7vh, 70px) 0; }
+.foot-logo { width: 104px; height: auto; display: block; }
+.foot-brand p { margin: 18px 0 0; max-width: 24em; color: var(--ink-2); line-height: 1.5; }
+.foot-col { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.foot-col h3 { margin: 0 0 6px; font: 500 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+.foot-col a { color: var(--ink); text-decoration: none; font-size: 16px; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.4s var(--ease), color 0.3s; }
+.foot-col a:hover { color: var(--blue); background-size: 100% 1px; }
+.foot-legal { padding: 22px 0; border-top: 1px solid var(--line); }
+.foot-legal p { margin: 0; max-width: 70em; font-size: 13px; line-height: 1.55; color: var(--ink-3); }
+.foot-giant { margin: -0.16em 0 0; padding: 0 var(--pad) clamp(6px, 1vw, 16px); font-size: 22vw; line-height: 1.24; letter-spacing: -0.06em; font-weight: 500; color: var(--blue); white-space: nowrap; overflow: visible; }
+.foot-giant span { display: inline-block; }
+
+/* Generic reveal (Sections.js adds .in). */
+.rv { opacity: 0; transform: translateY(26px); transition: opacity 1s var(--ease), transform 1s var(--ease); }
+.rv.in { opacity: 1; transform: none; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  .pill-links a { padding: 0 10px; }
+}
+@media (max-width: 900px) {
+  .pill-links { display: none; }
+  .split, .tx-item, .foot-grid { grid-template-columns: 1fr; }
+}
+/* Phones, and tablets held upright: captions sit at the bottom, centred under the aircraft
+   (the camera lifts the subject into the upper part of a portrait frame). */
+@media (max-width: 760px), (orientation: portrait) and (max-width: 1100px) {
+  :root:not(.fallback) :is(.beat.left, .beat.right, .beat.left.panel) { left: 50%; right: auto; top: auto; bottom: 78px; width: min(560px, calc(100% - 24px)); translate: -50% 0;
+    padding: 22px 22px 24px; border-radius: 22px; }
+  .beat h2, .beat.panel h2 { font-size: clamp(24px, 7vw, 34px); }
+  .chip { margin-bottom: 16px; }
+  /* Hero: a larger title, and the scroll cue lies flat above the tag line instead of running
+     down the right edge over the aircraft. */
+  .hero-title { top: clamp(28px, 7vh, 64px); font-size: clamp(44px, 12.5vw, 60px); }
+  #top p.hero-tag { bottom: clamp(30px, 6vh, 56px); font-size: 17px; }
+  .scroll-hint { top: auto; right: auto; left: 50%; bottom: clamp(70px, 12vh, 110px); translate: -50% 0; writing-mode: horizontal-tb; gap: 10px; }
+  .scroll-hint i { height: 22px; }
+}
+@media (max-width: 760px) {
+  body { font-size: 16px; }
+  .beat p:not(.label):not(.chip) { font-size: 15.5px; }
+  /* Zoom: the card keeps most of the phone's width and the aircraft spans it. */
+  .zoom-ac { width: 96vw; }
+  .zoom-title { font-size: clamp(34px, 10vw, 46px); }
+  /* Technology as a list: tighter spacing; Dubai: the clouds stay below the text. */
+  .tech { padding: 84px 20px 70px; }
+  .tx-items { gap: 46px; }
+  .tx-item { gap: 18px; }
+  .dubai-sky { height: 70vh; }
+  .hud { gap: 8px; }
+  .hud-steps { display: none; }
+  .db { grid-template-columns: 1fr; }
+  .vertiports li { flex-direction: column; gap: 6px; }
+  .vertiports span { text-align: left; }
+  .zoom { height: 200vh; }
+}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+  .rv { opacity: 1; transform: none; }
+  .zoom { height: auto; }
+  .zoom-pin { position: relative; height: 100vh; }
+  .zoom-title span { opacity: 1; transform: none; }
+  .zoom-shade { opacity: 1; background: linear-gradient(180deg, rgba(246, 249, 253, 0) 50%, rgba(246, 249, 253, 0.8) 66%); }
+  .zoom-ac { top: 30%; width: min(58vw, 920px); }
+  .zoom-title { top: 74%; }
+  .scrub .w { opacity: 1; filter: none; }
+}
+
+/* ---------- static page (no WebGL) ---------- */
+.fallback #stage { background: url("/renders/hero-poster.jpg") center / cover no-repeat; }
+.fallback .journey { height: auto; }
+.fallback .story { position: relative; inset: auto; display: grid; gap: 0; }
+.fallback .beat { position: relative; inset: auto; opacity: 1 !important; visibility: visible !important; transform: none !important; translate: none; margin: 0 var(--pad); }
+.fallback .beat.left, .fallback .beat.right { width: auto; max-width: 520px; margin-top: 14vh; margin-bottom: 14vh; }
+.fallback .beat.hero { min-height: 100vh; margin: 0; }
+.fallback #top p.hero-tag, .fallback .scroll-hint, .fallback .hero-title { opacity: 1; transform: none; }
+.fallback .beat.right { margin-left: auto; }
+.fallback .hud { display: none; }
